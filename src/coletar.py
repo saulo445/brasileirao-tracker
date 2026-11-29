@@ -4,6 +4,8 @@ Fonte: https://www.football-data.org (API v4, plano gratuito).
 A chave da API vem da variável de ambiente FOOTBALL_API_KEY (GitHub Secrets).
 """
 import os
+import json
+from urllib.parse import urlsplit
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -26,8 +28,9 @@ def buscar(caminho: str) -> dict:
     return resp.json()
 
 
-def classificacao_atual() -> pd.DataFrame:
-    dados = buscar("standings")
+def classificacao_atual(dados=None) -> pd.DataFrame:
+    if dados is None:
+        dados = buscar("standings")
     tabela = next(s["table"] for s in dados["standings"] if s["type"] == "TOTAL")
     return pd.DataFrame([{
         "posicao": t["position"],
@@ -41,6 +44,38 @@ def classificacao_atual() -> pd.DataFrame:
         "gols_contra": t["goalsAgainst"],
         "saldo": t["goalDifference"],
     } for t in tabela])
+
+
+def metadados_clubes(dados, autorizados):
+    """URLs de escudos somente para IDs com autorização documentada."""
+    tabela = next(s["table"] for s in dados["standings"] if s["type"] == "TOTAL")
+    clubes = []
+    for linha in tabela:
+        t = linha["team"]
+        url = t.get("crest") or ""
+        try:
+            partes = urlsplit(url)
+            segura = (partes.scheme == "https" and
+                      partes.netloc == "crests.football-data.org" and
+                      partes.path.lower().endswith((".png", ".svg", ".webp", ".jpg", ".jpeg")))
+        except ValueError:
+            segura = False
+        clubes.append({
+            "id": t.get("id"),
+            "time": t.get("shortName") or t["name"],
+            "sigla": t.get("tla") or "",
+            "crest": url if str(t.get("id")) in autorizados and segura else "",
+        })
+    return clubes
+
+
+def salvar_metadados_clubes(dados):
+    config = PASTA.parent / "config" / "escudos_autorizados.json"
+    autorizados = json.loads(config.read_text(encoding="utf-8"))
+    clubes = metadados_clubes(dados, autorizados)
+    (PASTA / "clubes.json").write_text(
+        json.dumps(clubes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def jogos_temporada() -> pd.DataFrame:
@@ -82,7 +117,8 @@ def validar_dados(tabela, jogos, probs):
 def main():
     hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
 
-    tabela = classificacao_atual()
+    standings = buscar("standings")
+    tabela = classificacao_atual(standings)
     jogos = jogos_temporada()
     probs = simular(tabela, jogos)
     validar_dados(tabela, jogos, probs)
@@ -92,6 +128,7 @@ def main():
     tabela.to_csv(PASTA / "classificacao" / f"{hoje}.csv", index=False)
     probs.to_csv(PASTA / "probabilidades" / f"{hoje}.csv", index=False)
     jogos.to_csv(PASTA / "jogos.csv", index=False)
+    salvar_metadados_clubes(standings)
 
     # histórico acumulado: uma linha por time por dia (base para gráficos)
     historico = PASTA / "historico_probabilidades.csv"
