@@ -12,7 +12,8 @@ from coletar import validar_dados
 class PipelineTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(__file__).resolve().parents[1]
-        self.table = pd.read_csv(self.root / "data/classificacao/2026-11-28.csv")
+        latest = max((self.root / "data/classificacao").glob("*.csv"))
+        self.table = pd.read_csv(latest)
         self.games = pd.read_csv(self.root / "data/jogos.csv")
 
     def test_simulation_is_reproducible(self):
