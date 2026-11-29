@@ -27,6 +27,10 @@ python -m http.server 8000
 
 Abra http://localhost:8000/dashboard/. Para publicar, configure GitHub Pages para servir a raiz da branch principal após revisar e integrar as alterações.
 
+## Escudos dos clubes
+
+O pipeline extrai os metadados de clubes do retorno de `standings`, sem outra chamada à API, e publica `data/clubes.json`. A interface usa emblemas ilustrativos quando o arquivo ou a imagem está indisponível. Para exibir escudos reais, registre o ID do clube e a referência da autorização em `config/escudos_autorizados.json` (objeto JSON, inicialmente vazio). Após a próxima coleta, a URL HTTPS do escudo autorizado será publicada. As marcas pertencem aos respectivos titulares; consulte os [termos da Football-Data](https://www.football-data.org/terms).
+
 ## Qualidade dos dados
 
 Antes de salvar os CSVs, o pipeline verifica equipes únicas, calendário de 380 partidas, placares completos para jogos finalizados e consistência das probabilidades agregadas (100% título, 600% G6 e 400% Z4, com tolerância de arredondamento).
