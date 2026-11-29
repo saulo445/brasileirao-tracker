@@ -1,8 +1,8 @@
 # ⚽ brasileirao-tracker
 
-Coleta **diária e automática** da classificação do Brasileirão Série A e estimativa das chances de cada time ser **campeão**, ir para a **Libertadores (G6)** ou ser **rebaixado (Z4)**.
+Coleta **diária e automática** da classificação do Brasileirão Série A e estimativa das chances de cada time ser **campeão**, terminar no **G6** ou ser **rebaixado (Z4)**.
 
-Tudo roda sozinho no **GitHub Actions**: todo dia às 06:07 o workflow busca os dados, simula o resto do campeonato e faz commit dos resultados neste repositório.
+A coleta é agendada diariamente no **GitHub Actions**, às 06:07 (horário de Brasília). O serviço pode executar com atraso. O workflow busca os dados, simula o restante da temporada, valida os resultados e registra os CSVs no repositório.
 
 ## Como funciona
 
@@ -15,7 +15,21 @@ football-data.org (API)  →  src/coletar.py  →  src/simulacao.py  →  data/*
 1. **Coleta:** `coletar.py` busca a classificação e todos os jogos da temporada na API.
 2. **Força dos times:** para cada time, calcula ataque e defesa em casa e fora a partir dos gols marcados e sofridos até agora (com uma suavização pela média da liga, para não exagerar com poucos jogos).
 3. **Simulação de Monte Carlo:** o placar de cada jogo que falta é sorteado com a **distribuição de Poisson**, e o campeonato é simulado **10.000 vezes**.
-4. **Probabilidades:** conta em quantas simulações cada time terminou em 1º, no G6 ou no Z4. O desempate segue o regulamento: pontos, vitórias, saldo e gols pró.
+4. **Probabilidades:** conta em quantas simulações cada time terminou em 1º, no G6 ou no Z4. O desempate aproxima o regulamento: pontos, vitórias, saldo, gols pró e sorteio; critérios adicionais não são implementados.
+
+## Dashboard interativo
+
+A interface em `dashboard/index.html` consome o histórico de probabilidades, com filtros por data e equipe, indicadores, gráfico histórico e tabela ordenável. Para testar localmente, na raiz do repositório:
+
+```bash
+python -m http.server 8000
+```
+
+Abra http://localhost:8000/dashboard/. Para publicar, configure GitHub Pages para servir a raiz da branch principal após revisar e integrar as alterações.
+
+## Qualidade dos dados
+
+Antes de salvar os CSVs, o pipeline verifica equipes únicas, calendário de 380 partidas, placares completos para jogos finalizados e consistência das probabilidades agregadas (100% título, 600% G6 e 400% Z4, com tolerância de arredondamento).
 
 ## Dados gerados
 
@@ -36,7 +50,7 @@ python src/coletar.py
 
 ## Limitações
 
-O modelo é **simples de propósito**: usa só gols marcados e sofridos. Ele não considera lesões, troca de técnico, elenco, calendário ou motivação. Por isso os números são **estimativas**, não previsões garantidas.
+O modelo é **simples de propósito**: usa só gols marcados e sofridos. Ele não considera lesões, troca de técnico, elenco, calendário ou motivação. Por isso os números são **estimativas**, não previsões garantidas. G6 representa posição entre os seis primeiros, não vaga oficial na Libertadores. Ainda não há backtest que demonstre calibração ou precisão histórica.
 
 ## Tecnologias
 
