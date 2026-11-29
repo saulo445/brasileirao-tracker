@@ -56,12 +56,36 @@ def jogos_temporada() -> pd.DataFrame:
     } for m in dados["matches"]])
 
 
+def validar_dados(tabela, jogos, probs):
+    """Falha antes de publicar dados inconsistentes."""
+    if len(tabela) != 20 or tabela["time"].nunique() != 20:
+        raise ValueError("Classificação deve conter 20 equipes únicas.")
+    if tabela.isna().any().any():
+        raise ValueError("Classificação contém valores ausentes.")
+    if set(jogos["casa"]) | set(jogos["fora"]) != set(tabela["time"]):
+        raise ValueError("Equipes dos jogos não correspondem à classificação.")
+    if len(jogos) != 380 or jogos.duplicated(["casa", "fora"]).any():
+        raise ValueError("Calendário incompleto ou partidas duplicadas.")
+    finalizados = jogos[jogos["status"] == "FINISHED"]
+    if finalizados[["gols_casa", "gols_fora"]].isna().any().any():
+        raise ValueError("Partida finalizada sem placar.")
+    if not (tabela["jogos"] == tabela["vitorias"] + tabela["empates"] + tabela["derrotas"]).all():
+        raise ValueError("Total de jogos inconsistente.")
+    if len(probs) != 20 or set(probs["time"]) != set(tabela["time"]) or probs.isna().any().any():
+        raise ValueError("Projeções incompletas.")
+    for coluna, esperado in [("prob_campeao", 100), ("prob_g6_libertadores", 600), ("prob_rebaixamento", 400)]:
+        valores = probs[coluna]
+        if not valores.between(0, 100).all() or abs(valores.sum() - esperado) > 1.1:
+            raise ValueError(f"Probabilidades inconsistentes: {coluna}")
+
+
 def main():
     hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
 
     tabela = classificacao_atual()
     jogos = jogos_temporada()
     probs = simular(tabela, jogos)
+    validar_dados(tabela, jogos, probs)
 
     (PASTA / "classificacao").mkdir(parents=True, exist_ok=True)
     (PASTA / "probabilidades").mkdir(parents=True, exist_ok=True)
