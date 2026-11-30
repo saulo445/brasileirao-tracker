@@ -36,6 +36,12 @@
     "crest": ""
   },
   {
+    "id": 6685,
+    "time": "Santos",
+    "sigla": "SAN",
+    "crest": ""
+  },
+  {
     "id": 1766,
     "time": "Mineiro",
     "sigla": "CAM",
@@ -48,21 +54,15 @@
     "crest": ""
   },
   {
-    "id": 6685,
-    "time": "Santos",
-    "sigla": "SAN",
+    "id": 1780,
+    "time": "Vasco da Gama",
+    "sigla": "VAS",
     "crest": ""
   },
   {
     "id": 1776,
     "time": "São Paulo",
     "sigla": "PAU",
-    "crest": ""
-  },
-  {
-    "id": 1780,
-    "time": "Vasco da Gama",
-    "sigla": "VAS",
     "crest": ""
   },
   {
@@ -78,21 +78,9 @@
     "crest": ""
   },
   {
-    "id": 1770,
-    "time": "Botafogo",
-    "sigla": "BOT",
-    "crest": ""
-  },
-  {
     "id": 1779,
     "time": "Corinthians",
     "sigla": "COR",
-    "crest": ""
-  },
-  {
-    "id": 1767,
-    "time": "Grêmio",
-    "sigla": "FBP",
     "crest": ""
   },
   {
@@ -102,9 +90,21 @@
     "crest": ""
   },
   {
+    "id": 1770,
+    "time": "Botafogo",
+    "sigla": "BOT",
+    "crest": ""
+  },
+  {
     "id": 6684,
     "time": "Internacional",
     "sigla": "SCI",
+    "crest": ""
+  },
+  {
+    "id": 1767,
+    "time": "Grêmio",
+    "sigla": "FBP",
     "crest": ""
   },
   {
