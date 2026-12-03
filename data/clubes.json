@@ -24,27 +24,21 @@
     "crest": ""
   },
   {
-    "id": 1768,
-    "time": "Paranaense",
-    "sigla": "CAP",
-    "crest": ""
-  },
-  {
     "id": 1777,
     "time": "Bahia",
     "sigla": "BAH",
     "crest": ""
   },
   {
-    "id": 6685,
-    "time": "Santos",
-    "sigla": "SAN",
+    "id": 1768,
+    "time": "Paranaense",
+    "sigla": "CAP",
     "crest": ""
   },
   {
-    "id": 1766,
-    "time": "Mineiro",
-    "sigla": "CAM",
+    "id": 6685,
+    "time": "Santos",
+    "sigla": "SAN",
     "crest": ""
   },
   {
@@ -60,9 +54,21 @@
     "crest": ""
   },
   {
+    "id": 1766,
+    "time": "Mineiro",
+    "sigla": "CAM",
+    "crest": ""
+  },
+  {
     "id": 1776,
     "time": "São Paulo",
     "sigla": "PAU",
+    "crest": ""
+  },
+  {
+    "id": 1779,
+    "time": "Corinthians",
+    "sigla": "COR",
     "crest": ""
   },
   {
@@ -78,9 +84,9 @@
     "crest": ""
   },
   {
-    "id": 1779,
-    "time": "Corinthians",
-    "sigla": "COR",
+    "id": 1767,
+    "time": "Grêmio",
+    "sigla": "FBP",
     "crest": ""
   },
   {
@@ -99,12 +105,6 @@
     "id": 6684,
     "time": "Internacional",
     "sigla": "SCI",
-    "crest": ""
-  },
-  {
-    "id": 1767,
-    "time": "Grêmio",
-    "sigla": "FBP",
     "crest": ""
   },
   {
