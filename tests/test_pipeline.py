@@ -1,12 +1,18 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from simulacao import simular
-from coletar import validar_dados, metadados_clubes
+from coletar import (
+    validar_dados,
+    metadados_clubes,
+    motivo_para_pular,
+    main,
+)
 
 
 class PipelineTests(unittest.TestCase):
@@ -45,6 +51,48 @@ class PipelineTests(unittest.TestCase):
         probs.loc[0, "prob_campeao"] = 101
         with self.assertRaises(ValueError):
             validar_dados(self.table, self.games, probs)
+
+    def test_pula_temporada_encerrada_ja_salva(self):
+        jogos = pd.DataFrame({"status": ["FINISHED"] * 380})
+        salvos = pd.DataFrame({"status": ["FINISHED"] * 380})
+        self.assertIsNotNone(motivo_para_pular(jogos, salvos))
+
+    def test_nao_pula_quando_api_tudo_finalizado_mas_nada_salvo(self):
+        jogos = pd.DataFrame({"status": ["FINISHED"] * 380})
+        self.assertIsNone(motivo_para_pular(jogos, None))
+
+    def test_nao_pula_quando_salvo_tem_pendente(self):
+        jogos = pd.DataFrame({"status": ["FINISHED"] * 380})
+        salvos = pd.DataFrame({"status": ["FINISHED"] * 379 + ["SCHEDULED"]})
+        self.assertIsNone(motivo_para_pular(jogos, salvos))
+
+    def test_pula_temporada_nova_sem_jogos_finalizados(self):
+        jogos = pd.DataFrame({"status": ["SCHEDULED"] * 380})
+        self.assertEqual(motivo_para_pular(jogos, None), "Temporada nova ainda sem base")
+
+    def test_pula_temporada_nova_com_9_jogos_finalizados(self):
+        jogos = pd.DataFrame({"status": ["FINISHED"] * 9 + ["SCHEDULED"] * 371})
+        self.assertEqual(motivo_para_pular(jogos, None), "Temporada nova ainda sem base")
+
+    def test_nao_pula_temporada_em_andamento(self):
+        jogos = pd.DataFrame({"status": ["FINISHED"] * 15 + ["SCHEDULED"] * 365})
+        self.assertIsNone(motivo_para_pular(jogos, None))
+
+    def test_main_nao_grava_nem_chama_standings_ao_pular(self):
+        jogos = pd.DataFrame({"status": ["FINISHED"] * 380})
+        with patch.object(pd.DataFrame, "to_csv") as to_csv, \
+             patch("coletar.jogos_temporada", return_value=jogos), \
+             patch("coletar.jogos_salvos", return_value=pd.DataFrame({"status": ["FINISHED"] * 380})), \
+             patch("coletar.buscar") as buscar, \
+             patch("coletar.simular") as simular, \
+             patch("coletar.validar_dados") as validar, \
+             patch("coletar.salvar_metadados_clubes") as salvar:
+            main()
+            buscar.assert_not_called()
+            simular.assert_not_called()
+            validar.assert_not_called()
+            salvar.assert_not_called()
+            to_csv.assert_not_called()
 
 
 if __name__ == "__main__":

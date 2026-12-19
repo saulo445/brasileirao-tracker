@@ -21,11 +21,13 @@ football-data.org (API)  →  src/coletar.py  →  src/simulacao.py  →  data/*
 3. **Simulação de Monte Carlo:** o placar de cada jogo que falta é sorteado com a **distribuição de Poisson**, e o campeonato é simulado **10.000 vezes**.
 4. **Probabilidades:** conta em quantas simulações cada time terminou em 1º, no G6 ou no Z4. O desempate aproxima o regulamento: pontos, vitórias, saldo, gols pró e sorteio; critérios adicionais não são implementados.
 
+Fora da temporada, o workflow não grava nada: ele só verifica o calendário e para enquanto a temporada estiver encerrada ou ainda houver menos de 10 jogos finalizados. A coleta volta sozinha assim que a nova temporada tiver pelo menos 10 jogos disputados.
+
 ## Dashboard interativo
 
 **[Abrir o painel ao vivo](https://saulo445.github.io/brasileirao-tracker/dashboard/)**
 
-A interface em `dashboard/index.html` consome o histórico de probabilidades, com filtros por data e equipe, indicadores, gráfico histórico e tabela ordenável. O GitHub Pages publica a partir da branch `main`.
+A interface em `dashboard/index.html` consome o histórico de probabilidades, com filtros por data e equipe, indicadores, gráfico histórico e tabela ordenável. O painel separa o histórico por temporada (ano). O GitHub Pages publica a partir da branch `main`.
 
 ## Escudos dos clubes
 
