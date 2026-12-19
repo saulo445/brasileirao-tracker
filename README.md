@@ -4,6 +4,10 @@ Coleta **diária e automática** da classificação do Brasileirão Série A e e
 
 A coleta é agendada diariamente no **GitHub Actions**, às 06:07 (horário de Brasília). O serviço pode executar com atraso. O workflow busca os dados, simula o restante da temporada, valida os resultados e registra os CSVs no repositório.
 
+**[Abrir o painel ao vivo](https://saulo445.github.io/brasileirao-tracker/dashboard/)**
+
+Os dados são atualizados todo dia pelo GitHub Actions.
+
 ## Como funciona
 
 ```
@@ -19,13 +23,9 @@ football-data.org (API)  →  src/coletar.py  →  src/simulacao.py  →  data/*
 
 ## Dashboard interativo
 
-A interface em `dashboard/index.html` consome o histórico de probabilidades, com filtros por data e equipe, indicadores, gráfico histórico e tabela ordenável. Para testar localmente, na raiz do repositório:
+**[Abrir o painel ao vivo](https://saulo445.github.io/brasileirao-tracker/dashboard/)**
 
-```bash
-python -m http.server 8000
-```
-
-Abra http://localhost:8000/dashboard/. Para publicar, configure GitHub Pages para servir a raiz da branch principal após revisar e integrar as alterações.
+A interface em `dashboard/index.html` consome o histórico de probabilidades, com filtros por data e equipe, indicadores, gráfico histórico e tabela ordenável. O GitHub Pages publica a partir da branch `main`.
 
 ## Escudos dos clubes
 
@@ -45,6 +45,14 @@ Antes de salvar os CSVs, o pipeline verifica equipes únicas, calendário de 380
 | `data/jogos.csv` | Jogos da temporada (realizados e restantes) |
 
 ## Rodar localmente
+
+Para testar o dashboard localmente, na raiz do repositório:
+
+```bash
+python -m http.server 8000
+```
+
+Abra `http://localhost:8000/dashboard/`.
 
 ```bash
 pip install -r requirements.txt
