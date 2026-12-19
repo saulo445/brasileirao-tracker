@@ -91,6 +91,36 @@ def jogos_temporada() -> pd.DataFrame:
     } for m in dados["matches"]])
 
 
+def jogos_salvos() -> pd.DataFrame | None:
+    """Jogos já salvos em data/jogos.csv, ou None se o arquivo ainda não existe."""
+    caminho = PASTA / "jogos.csv"
+    if not caminho.exists():
+        return None
+    return pd.read_csv(caminho)
+
+
+def motivo_para_pular(jogos: pd.DataFrame, salvos: pd.DataFrame | None) -> str | None:
+    """Motivo para pular a coleta de hoje, ou None se ela deve acontecer.
+
+    Temporada encerrada: todos os jogos da API estão FINISHED e o arquivo salvo
+    também (só pula se algo já foi gravado). Temporada nova ainda sem base:
+    menos de 10 jogos FINISHED quebraria a simulação (média de gols vazia ou zero).
+    """
+    finalizados = int((jogos["status"] == "FINISHED").sum())
+    todos_acabados = len(jogos) > 0 and finalizados == len(jogos)
+
+    if todos_acabados:
+        if salvos is None:
+            return None  # nada gravado ainda: a coleta final precisa acontecer
+        if not int((salvos["status"] != "FINISHED").sum()):
+            return "Temporada encerrada"
+
+    if finalizados < 10:
+        return "Temporada nova ainda sem base"
+
+    return None
+
+
 def validar_dados(tabela, jogos, probs):
     """Falha antes de publicar dados inconsistentes."""
     if len(tabela) != 20 or tabela["time"].nunique() != 20:
@@ -117,9 +147,14 @@ def validar_dados(tabela, jogos, probs):
 def main():
     hoje = datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
 
+    jogos = jogos_temporada()
+    motivo = motivo_para_pular(jogos, jogos_salvos())
+    if motivo is not None:
+        print(f"Pulando coleta de {hoje}: {motivo}")
+        return
+
     standings = buscar("standings")
     tabela = classificacao_atual(standings)
-    jogos = jogos_temporada()
     probs = simular(tabela, jogos)
     validar_dados(tabela, jogos, probs)
 
